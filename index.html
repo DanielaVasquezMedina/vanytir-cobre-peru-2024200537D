@@ -1415,7 +1415,7 @@ sPrecio.oninput=sim;sCapex.oninput=sim;sim();
  function calc(precio,capex,o={}){const mineral=483/17,ley=o.ley??.00318,rec=o.recup??.84,cost=o.costo??8.38,vida=o.vida??17,tasa=o.tasa??.1013;
   const prod=mineral*ley*rec*2204.62,ing=prod*precio,costos=mineral*cost,dep=capex/vida;
   let v=-capex;for(let t=1;t<=vida;t++){const eb=ing-costos,baseTax=eb-dep,flow=eb-(baseTax>0?.295*baseTax:0);v+=flow/Math.pow(1+tasa,t);}return v;}
- const tornado=params.map(([name,lo,hi,key])=>{let a={},b={};a[key]=lo;b[key]=hi;return {name,low:calc(3.3137,1388,a),high:calc(3.3137,1388,b)};}).sort((a,b)=>Math.abs(a.high-a.low)-Math.abs(b.high-b.low));
+ const tornado=params.map(([name,lo,hi,key])=>{let a={},b={};a[key]=lo;b[key]=hi;const low=key==='precio'?calc(lo,1388):key==='capex'?calc(3.3137,lo):calc(3.3137,1388,a);const high=key==='precio'?calc(hi,1388):key==='capex'?calc(3.3137,hi):calc(3.3137,1388,b);return {name,low,high};}).sort((a,b)=>Math.abs(a.high-a.low)-Math.abs(b.high-b.low));
  LAB.tornado=new Chart(document.getElementById('labTornado'),{type:'bar',data:{labels:tornado.map(x=>x.name),datasets:[{label:'Extremo desfavorable',data:[],backgroundColor:LAB_COLORS.blue},{label:'Extremo favorable',data:[],backgroundColor:LAB_COLORS.amber}]},options:{...labBaseOptions(),indexAxis:'y',scales:{x:{title:{display:true,text:'VAN (millones US$)'},grid:{color:C.grid}},y:{grid:{display:false}}}}});
  LAB.data={price,pVals,pLabels,cf,rows,tornado};
  ['precio','flujo','escenarios','tornado'].forEach(k=>labReset(k));
